@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Demo Experiment</title>
+    <!-- import the jspsych library itself, and needed extensions -->
+    <script src="jspsych/jspsych.js"></script>
+    <script src="jspsych/plugin-html-keyboard-response.js"></script>
+    <script src="jspsych/plugin-image-keyboard-response.js"></script>
+    <script src="jspsych/plugin-preload.js"></script>
+
+    <!-- import the jspsych stylesheet -->
+    <link rel="stylesheet" href="jspsych/jspsych.css" />
+</head>
+
+<body>
+
+    <script>
+
+        const jsPsych = initJsPsych({
+                on_finish: function () {
+                    jsPsych.data.displayData('csv');
+                }
+            });
+            
+        const timeline = [];
+
+        const preloadTrial = {
+            type: jsPsychPreload,
+            images: ['img/blue.png', 'img/orange.png']
+        }
+
+        timeline.push(preloadTrial)
+
+        const instructionsBody = `
+            <p>In this experiment, a circle will appear in the center
+            of the screen.</p><p>If the circle is <strong>blue</strong>,
+            press the letter <kbd>F</kbd> on the keyboard as fast as you can.</p>
+            <p>If the circle is <strong>orange</strong>, press the letter <kbd>J</kbd>
+            as fast as you can.</p>
+            <div style='width: 700px; overflow: auto;'>
+            <div style='float: left;'><img src='img/blue.png'></img>
+            <p class='small'><strong>Press the <kbd>F</kbd> key</strong></p></div>
+            <div style='float: right;'><img src='img/orange.png'></img>
+            <p class='small'><strong>Press the <kbd>J</kbd> key</strong></p></div>
+            </div>
+        `;
+
+        const instructionsReadOnly = {
+            type: jsPsychHtmlKeyboardResponse,
+            stimulus: instructionsBody,
+            choices: "NO_KEYS",
+            trial_duration: 2000
+        };
+
+        const instructions = {
+            type: jsPsychHtmlKeyboardResponse,
+            stimulus: instructionsBody + `<p>Press any key to begin.</p>`,
+            post_trial_gap: 2000
+        };
+
+        timeline.push(instructionsReadOnly, instructions);
+
+        const orangeTrial = {
+            type: jsPsychImageKeyboardResponse,
+            stimulus: "img/orange.png",
+            choices: ['f', 'j'],
+            post_trial_gap: 250
+        }
+
+        const blueTrial = {
+            type: jsPsychImageKeyboardResponse,
+            stimulus: "img/blue.png",
+            choices: ['f', 'j'],
+            post_trial_gap: 250
+        }
+
+        timeline.push(orangeTrial, blueTrial)
+
+        jsPsych.run(timeline);
+
+    </script>
+
+</body>
+
+</html>
